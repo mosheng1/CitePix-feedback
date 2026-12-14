@@ -243,6 +243,11 @@ jobs:
             }
             Write-Host "构建工具版本已确认：$($package.Name) $($package.Version)"
           }
+          $mesonVersion = '1.12.1'
+          & python -m pip install --disable-pip-version-check "meson==$mesonVersion"
+          if ($LASTEXITCODE -ne 0) { throw '安装 Meson 失败。' }
+          $actualMeson = & python -m mesonbuild.mesonmain --version
+          if ($LASTEXITCODE -ne 0 -or $actualMeson -ne $mesonVersion) { throw 'Meson 版本校验失败。' }
           $msvcLink = Join-Path $msvcBin 'link.exe'
           if (-not (Test-Path -LiteralPath $msvcLink -PathType Leaf)) { throw '未找到选定的 MSVC 链接器。' }
           "CMAKE=$((Get-Command cmake.exe).Source)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
